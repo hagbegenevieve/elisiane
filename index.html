@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M. Blanc — Pressing Spécialiste du Blanc à Domicile</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM 18 CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel Standalone CDN -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-serif {
+      font-family: 'Playfair Display', serif;
+    }
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50/60 text-slate-900 min-h-full flex flex-col selection:bg-slate-900 selection:text-white">
+
+  <div id="root" class="flex-1 flex flex-col"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // --- SVG ICONS ---
+    const Icon = ({ path, className = "w-4 h-4", fill = "none" }) => (
+      <svg className={className} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        {path}
+      </svg>
+    );
+
+    const SparklesIcon = (p) => <Icon {...p} path={<><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></>} />;
+    const BellIcon = (p) => <Icon {...p} path={<><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></>} />;
+    const CalendarIcon = (p) => <Icon {...p} path={<><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></>} />;
+    const UserIcon = (p) => <Icon {...p} path={<><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>} />;
+    const PhoneIcon = (p) => <Icon {...p} path={<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>} />;
+    const TruckIcon = (p) => <Icon {...p} path={<><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></>} />;
+    const ShieldCheckIcon = (p) => <Icon {...p} path={<><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></>} />;
+    const CheckCircleIcon = (p) => <Icon {...p} path={<><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></>} />;
+    const ArrowRightIcon = (p) => <Icon {...p} path={<><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></>} />;
+    const ArrowLeftIcon = (p) => <Icon {...p} path={<><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></>} />;
+    const RefreshCwIcon = (p) => <Icon {...p} path={<><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></>} />;
+    const StarIcon = (p) => <Icon {...p} path={<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>} />;
+    const MapPinIcon = (p) => <Icon {...p} path={<><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></>} />;
+    const PlusIcon = (p) => <Icon {...p} path={<><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>} />;
+    const MinusIcon = (p) => <Icon {...p} path={<line x1="5" y1="12" x2="19" y2="12"/>} />;
+    const ClockIcon = (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>} />;
+    const ShirtIcon = (p) => <Icon {...p} path={<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>} />;
+    const ExternalLinkIcon = (p) => <Icon {...p} path={<><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></>} />;
+    const ZoomInIcon = (p) => <Icon {...p} path={<><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></>} />;
+    const CameraIcon = (p) => <Icon {...p} path={<><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></>} />;
+    const CopyIcon = (p) => <Icon {...p} path={<><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></>} />;
+    const XIcon = (p) => <Icon {...p} path={<><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>} />;
+    const MessageSquareIcon = (p) => <Icon {...p} path={<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>} />;
+    const SendIcon = (p) => <Icon {...p} path={<><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></>} />;
+    const CheckIcon = (p) => <Icon {...p} path={<polyline points="20 6 9 17 4 12"/>} />;
+    const LayersIcon = (p) => <Icon {...p} path={<><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></>} />;
+
+    // --- INITIAL DATA ---
+    const SUBSCRIPTION_PLANS = [
+      {
+        id: 'chemises-essentiel',
+        name: 'Pass Chemises Blancs',
+        price: 12000,
+        period: 'mois',
+        piecesIncluded: 12,
+        description: 'Idéal pour les professionnels au quotidien. Chemises et polos toujours impeccables.',
+        features: ['12 chemises/polos blancs par mois', '2 collectes & livraisons incluses', 'Blanchiment écologique éclatant', 'Lavage & repassage sur cintre', 'Sans engagement, modifiable']
+      },
+      {
+        id: 'blanc-integral',
+        name: 'Pass Blanc Intégral',
+        price: 24000,
+        period: 'mois',
+        piecesIncluded: 28,
+        description: 'La solution complète pour toute la garde-robe blanche et le linge de maison.',
+        features: ['28 pièces blanches par mois', '4 collectes hebdomadaires à domicile', 'Traitement anti-jaunissement', 'Pliage houssé sous film réutilisable', 'Support client prioritaire M. Blanc', 'Annulation & pause en 1 clic'],
+        popular: true
+      },
+      {
+        id: 'famille-eclat',
+        name: 'Pass Famille Éclat',
+        price: 42000,
+        period: 'mois',
+        piecesIncluded: 50,
+        description: 'Pour les familles soucieuses de maintenir tout le linge blanc parfait.',
+        features: ['50 pièces blanches par mois', 'Collectes illimitées sur RDV', 'Inclus nappes, draps & tenues', 'Détachage ciblé sur mesure', 'Garantie "Blanc comme neuf"']
+      }
+    ];
+
+    const DEFAULT_ADDRESSES = [
+      { id: 'addr-1', label: 'Maison', street: 'Avenue de la République, Rue 102', district: 'Akwa', city: 'Douala', phone: '677080183', instructions: 'Deuxième portail blanc après la pharmacie.', isDefault: true },
+      { id: 'addr-2', label: 'Bureau', street: 'Immeuble Titanium, 4ème étage', district: 'Bonanjo', city: 'Douala', phone: '677080183', instructions: 'Remettre au gardien à l\'accueil.', isDefault: false }
+    ];
+
+    const DEFAULT_GALLERY = [
+      {
+        id: 'gal-1',
+        title: 'Chemise Blanche & Polo Signature',
+        category: 'Chemises & Hauts',
+        imageUrl: 'https://i.imgur.com/86QiPQI.jpeg',
+        sourceLink: 'https://imgur.com/86QiPQI',
+        description: 'Restauration complète de la blancheur d\'origine, col rigidifié et repassage sur cintre.',
+        tag: 'Éclat Haute Précision',
+        date: '18 Août 2026',
+        isFeatured: true
+      },
+      {
+        id: 'gal-2',
+        title: 'Robe de Cérémonie & Soierie Blanche',
+        category: 'Tenues Délicates',
+        imageUrl: 'https://i.imgur.com/P3WMfsF.jpeg',
+        sourceLink: 'https://imgur.com/a/P3WMfsF',
+        description: 'Traitement doux sans chlore pour robe de cérémonie, fibres délicates et soies naturelles.',
+        tag: 'Robe & Tenue Cérémonie',
+        date: '19 Août 2026',
+        isFeatured: true
+      },
+      {
+        id: 'gal-3',
+        title: 'Linge de Maison & Draps Pur Coton',
+        category: 'Maison',
+        imageUrl: 'https://i.imgur.com/P3WMfsF.jpeg',
+        sourceLink: 'https://imgur.com/a/P3WMfsF',
+        description: 'Blanchiment écologique éclatant, désinfection douce et repassage vapeur haute pression pour draps et linge de lit.',
+        tag: 'Draps & Linge Blanc',
+        date: '19 Août 2026',
+        isFeatured: true
+      },
+      {
+        id: 'gal-4',
+        title: 'Tenue Médicale & Blouses de Travail',
+        category: 'Professionnel',
+        imageUrl: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=800&q=80',
+        sourceLink: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118',
+        description: 'Désinfection thermique et éclat irréprochable pour les professionnels de santé.',
+        tag: 'Hygiène Normée',
+        date: '12 Août 2026'
+      }
+    ];
+
+    const SAMPLE_DRIVER = {
+      name: 'Moussa Diop',
+      phone: '677080183',
+      vehicle: 'Scooter M. Blanc Express (LT-2026-MB)',
+      rating: 4.9,
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80'
+    };
+
+    const INITIAL_ORDERS = [
+      {
+        id: 'ord-2026-001',
+        orderNumber: 'MB-89241',
+        createdAt: new Date().toISOString(),
+        serviceType: 'subscription',
+        planName: 'Pass Blanc Intégral',
+        items: [
+          { name: 'Chemises blanches', count: 4, unitPrice: 600 },
+          { name: 'Polos / T-shirts blancs', count: 2, unitPrice: 600 }
+        ],
+        address: DEFAULT_ADDRESSES[0],
+        pickupDate: '2026-08-20',
+        pickupSlot: '10h00 - 12h00',
+        paymentMethod: 'orange',
+        paymentPhone: '677080183',
+        totalAmount: 24000,
+        status: 'processing',
+        driver: SAMPLE_DRIVER,
+        carePreferences: {
+          antiYellowing: true,
+          softStarching: true,
+          ecoBleach: true,
+          fragrance: 'Fleurs Blanches d\'Amalfi'
+        },
+        trackingHistory: [
+          { status: 'scheduled', label: '1. Collecte programmée', description: 'Créneau validé pour le 20 Août de 10h à 12h.', timestamp: '09:15', completed: true },
+          { status: 'collected', label: '2. Récupéré par le livreur', description: 'Moussa Diop a réceptionné la housse M. Blanc.', timestamp: '10:30', completed: true },
+          { status: 'processing', label: '3. En traitement spécial blanc', description: 'Bain anti-jaunissement et détachage haute précision en cours.', timestamp: 'En cours', completed: true },
+          { status: 'ready', label: '4. Prêt pour la livraison', description: 'Repassage sous housse et contrôle qualité.', timestamp: 'Prévu 17h00', completed: false },
+          { status: 'delivered', label: '5. Livré à domicile', description: 'Remise en main propre sur cintre.', timestamp: 'En attente', completed: false }
+        ]
+      }
+    ];
+
+    const INITIAL_NOTIFICATIONS = [
+      { id: 'notif-1', title: 'M. Blanc — Traitement en cours 🧼', message: 'Vos 6 vêtements blancs sont au traitement anti-jaunissement.', timestamp: 'Il y a 25 min', read: false, linkScreen: 7 },
+      { id: 'notif-2', title: 'Rappel WhatsApp 📱', message: 'Confirmation envoyée au 677080183 pour votre collecte.', timestamp: 'Hier, 18:30', read: true, linkScreen: 9 }
+    ];
+
+    // --- MAIN APP ---
+    function App() {
+      const [currentScreen, setCurrentScreen] = useState(1);
+      
+      // Step States
+      const [serviceType, setServiceType] = useState('subscription');
+      const [selectedPlan, setSelectedPlan] = useState(SUBSCRIPTION_PLANS[1]);
+      const [subscriptionFrequency, setSubscriptionFrequency] = useState('weekly');
+      
+      // Addresses
+      const [addresses, setAddresses] = useState(DEFAULT_ADDRESSES);
+      const [selectedAddress, setSelectedAddress] = useState(DEFAULT_ADDRESSES[0]);
+      const [contactPhone, setContactPhone] = useState('677080183');
+      const [showAddAddressModal, setShowAddAddressModal] = useState(false);
+      const [newAddrLabel, setNewAddrLabel] = useState('');
+      const [newAddrDistrict, setNewAddrDistrict] = useState('');
+      const [newAddrStreet, setNewAddrStreet] = useState('');
+      
+      // Pickup Date & Items
+      const [pickupDate, setPickupDate] = useState('2026-08-20');
+      const [pickupSlot, setPickupSlot] = useState('10h00 - 12h00');
+      const [items, setItems] = useState([
+        { name: 'Chemise blanche', count: 3, unitPrice: 600 },
+        { name: 'Polo / T-shirt blanc', count: 2, unitPrice: 600 },
+        { name: 'Robe / Jupe blanche', count: 0, unitPrice: 1200 },
+        { name: 'Pantalon / Short blanc', count: 0, unitPrice: 800 },
+        { name: 'Linge de lit & Draps blancs', count: 0, unitPrice: 1500 },
+        { name: 'Nappe & Serviettes blanches', count: 0, unitPrice: 1000 }
+      ]);
+      const [carePreferences, setCarePreferences] = useState({
+        antiYellowing: true,
+        softStarching: true,
+        ecoBleach: true,
+        fragrance: 'Fleurs Blanches d\'Amalfi'
+      });
+      
+      // Payment
+      const [paymentMethod, setPaymentMethod] = useState('orange');
+      const [paymentPhone, setPaymentPhone] = useState('677080183');
+      const [isPaying, setIsPaying] = useState(false);
+      
+      // Orders & History
+      const [orders, setOrders] = useState(INITIAL_ORDERS);
+      const [activeOrderId, setActiveOrderId] = useState(INITIAL_ORDERS[0].id);
+      
+      // User Profile & Imgur
+      const [userProfile, setUserProfile] = useState({
+        name: 'M. Blanc Client',
+        email: 'client@mblanc.com',
+        phone: '677080183',
+        avatar: 'https://i.imgur.com/86QiPQI.jpeg',
+        avatarLink: 'https://imgur.com/86QiPQI',
+        memberSince: 'Mars 2026',
+        activeSubscription: {
+          planName: 'Pass Blanc Intégral',
+          status: 'active',
+          renewalDate: '15 Septembre 2026',
+          quotaUsed: 8,
+          quotaTotal: 28
+        }
+      });
+      
+      // Gallery
+      const [galleryItems, setGalleryItems] = useState(DEFAULT_GALLERY);
+      const [selectedGalleryCategory, setSelectedGalleryCategory] = useState('all');
+      const [lightboxItem, setLightboxItem] = useState(null);
+      const [showAddGalleryModal, setShowAddGalleryModal] = useState(false);
+      const [newGalTitle, setNewGalTitle] = useState('');
+      const [newGalCategory, setNewGalCategory] = useState('Chemises & Hauts');
+      const [newGalUrl, setNewGalUrl] = useState('');
+      const [newGalDesc, setNewGalDesc] = useState('');
+      const [newGalTag, setNewGalTag] = useState('Blanc Pur');
+      
+      // Notifications & Chat
+      const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+      const [chatLog, setChatLog] = useState([
+        { sender: 'bot', text: 'Bonjour ! Bienvenue chez M. Blanc Pressing. Comment pouvons-nous vous assister pour vos vêtements blancs ?' },
+        { sender: 'bot', text: 'Notre équipe est joignable directement par WhatsApp au 677080183.' }
+      ]);
+      const [chatInput, setChatInput] = useState('');
+      const [copiedText, setCopiedText] = useState(false);
+
+      const activeOrder = orders.find(o => o.id === activeOrderId) || orders[0];
+      const unreadNotifsCount = notifications.filter(n => !n.read).length;
+
+      // Item calculations
+      const totalItemCount = items.reduce((acc, curr) => acc + curr.count, 0);
+      const rawItemsCost = items.reduce((acc, curr) => acc + (curr.count * curr.unitPrice), 0);
+      const totalToPay = serviceType === 'subscription' ? selectedPlan.price : (1500 + rawItemsCost);
+
+      const handleAddItemCount = (index, delta) => {
+        setItems(prev => {
+          const copy = [...prev];
+          const nextVal = Math.max(0, copy[index].count + delta);
+          copy[index] = { ...copy[index], count: nextVal };
+          return copy;
+        });
+      };
+
+      const handleAddAddress = (e) => {
+        e.preventDefault();
+        if (!newAddrDistrict || !newAddrStreet) return;
+        const created = {
+          id: `addr-${Date.now()}`,
+          label: newAddrLabel || 'Autre',
+          district: newAddrDistrict,
+          street: newAddrStreet,
+          city: 'Douala',
+          phone: contactPhone,
+          instructions: '',
+          isDefault: false
+        };
+        setAddresses(prev => [...prev, created]);
+        setSelectedAddress(created);
+        setNewAddrLabel('');
+        setNewAddrDistrict('');
+        setNewAddrStreet('');
+        setShowAddAddressModal(false);
+      };
+
+      const handleCreateOrder = (e) => {
+        e.preventDefault();
+        setIsPaying(true);
+        setTimeout(() => {
+          setIsPaying(false);
+          const newOrderNumber = `MB-${Math.floor(10000 + Math.random() * 90000)}`;
+          const newOrder = {
+            id: `ord-${Date.now()}`,
+            orderNumber: newOrderNumber,
+            createdAt: new Date().toISOString(),
+            serviceType,
+            planName: serviceType === 'subscription' ? selectedPlan.name : undefined,
+            items: items.filter(i => i.count > 0),
+            address: selectedAddress,
+            pickupDate,
+            pickupSlot,
+            paymentMethod,
+            paymentPhone,
+            totalAmount: totalToPay,
+            status: 'scheduled',
+            driver: SAMPLE_DRIVER,
+            carePreferences: { ...carePreferences },
+            trackingHistory: [
+              { status: 'scheduled', label: '1. Collecte programmée', description: `Créneau validé pour le ${pickupDate} de ${pickupSlot}.`, timestamp: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), completed: true },
+              { status: 'collected', label: '2. Récupéré par le livreur', description: 'Moussa Diop va récupérer la housse.', timestamp: 'En attente', completed: false },
+              { status: 'processing', label: '3. En traitement spécial blanc', description: 'Traitement anti-jaunissement haute précision.', timestamp: 'En attente', completed: false },
+              { status: 'ready', label: '4. Prêt pour la livraison', description: 'Repassé sur cintre sous housse.', timestamp: 'En attente', completed: false },
+              { status: 'delivered', label: '5. Livré à domicile', description: 'Remise en main propre.', timestamp: 'En attente', completed: false }
+            ]
+          };
+          setOrders(prev => [newOrder, ...prev]);
+          setActiveOrderId(newOrder.id);
+          
+          const newNotif = {
+            id: `notif-${Date.now()}`,
+            title: `Commande ${newOrderNumber} confirmée 🧺`,
+            message: `Collecte du ${pickupDate} (${pickupSlot}) validée. SMS envoyé au ${paymentPhone}.`,
+            timestamp: 'À l\'instant',
+            read: false,
+            linkScreen: 7
+          };
+          setNotifications(prev => [newNotif, ...prev]);
+          setCurrentScreen(6);
+        }, 1200);
+      };
+
+      const handleAddGalleryItem = (e) => {
+        e.preventDefault();
+        if (!newGalUrl.trim()) return;
+        let finalUrl = newGalUrl.trim();
+        let finalSource = newGalUrl.trim();
+        if (finalUrl.includes('imgur.com') && !finalUrl.includes('i.imgur.com')) {
+          const match = finalUrl.match(/imgur\.com\/(?:a\/|gallery\/)?([a-zA-Z0-9]+)/);
+          if (match && match[1]) {
+            finalUrl = `https://i.imgur.com/${match[1]}.jpeg`;
+          }
+        }
+        const created = {
+          id: `gal-${Date.now()}`,
+          title: newGalTitle || 'Vêtement Blanc M. Blanc',
+          category: newGalCategory,
+          imageUrl: finalUrl,
+          sourceLink: finalSource,
+          description: newGalDesc || 'Traitement spécialiste du blanc par M. Blanc.',
+          tag: newGalTag || 'Blanc Pur',
+          date: 'À l\'instant'
+        };
+        setGalleryItems(prev => [created, ...prev]);
+        setNewGalTitle('');
+        setNewGalUrl('');
+        setNewGalDesc('');
+        setShowAddGalleryModal(false);
+      };
+
+      const handleSendChat = (e) => {
+        e.preventDefault();
+        if (!chatInput.trim()) return;
+        const msg = chatInput.trim();
+        setChatLog(prev => [...prev, { sender: 'user', text: msg }]);
+        setChatInput('');
+        setTimeout(() => {
+          setChatLog(prev => [...prev, {
+            sender: 'bot',
+            text: `Merci pour votre message ! Notre conseiller M. Blanc prend en charge votre demande. Vous pouvez aussi nous écrire directement sur WhatsApp au 677080183.`
+          }]);
+        }, 600);
+      };
+
+      const handleCopyProfileLink = () => {
+        navigator.clipboard.writeText(userProfile.avatarLink || 'https://imgur.com/86QiPQI');
+        setCopiedText(true);
+        setTimeout(() => setCopiedText(false), 2000);
+      };
+
+      const filteredGallery = selectedGalleryCategory === 'all'
+        ? galleryItems
+        : galleryItems.filter(i => i.category === selectedGalleryCategory);
+
+      return (
+        <div className="min-h-screen flex flex-col justify-between">
+          
+          {/* TOP BAR & HEADER */}
+          <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+            <div className="bg-slate-900 text-white text-xs py-1.5 px-4 text-center flex items-center justify-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Pressing 100% Spécialiste du Blanc — Collecte & Livraison à domicile offerte dès la 1ère commande</span>
+              <span className="hidden md:inline text-slate-400">| WhatsApp : 677080183</span>
+            </div>
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+              
+              {/* Brand */}
+              <button onClick={() => setCurrentScreen(1)} className="flex items-center gap-3 text-left group">
+                <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-serif text-xl font-bold shadow-md group-hover:scale-105 transition-transform">
+                  M
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-serif text-xl font-bold text-slate-900">M. Blanc</span>
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 flex items-center gap-0.5">
+                      <SparklesIcon className="w-2.5 h-2.5" /> Blanc Pur
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 font-medium hidden sm:block">Pressing & Entretien Vêtements Blancs</p>
+                </div>
+              </button>
+
+              {/* Navigation Links */}
+              <div className="hidden lg:flex items-center gap-1 text-xs font-semibold">
+                {[
+                  { id: 1, label: 'Accueil & Galerie' },
+                  { id: 2, label: 'Nouvelle Collecte' },
+                  { id: 7, label: 'Suivi en direct', badge: orders.length },
+                  { id: 8, label: 'Mon Profil & Compte' },
+                  { id: 9, label: 'Contact WhatsApp' }
+                ].map(tab => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setCurrentScreen(tab.id)}
+                    className={`px-3 py-2 rounded-lg transition-all ${
+                      currentScreen === tab.id
+                        ? 'bg-slate-900 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    }`}
+                  >
+                    {tab.label}
+                    {tab.badge !== undefined && (
+                      <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] bg-blue-600 text-white">
+                        {tab.badge}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+
+              {/* Header Right Actions */}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setCurrentScreen(9)}
+                  className="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors"
+                  title="Notifications"
+                >
+                  <BellIcon className="w-5 h-5" />
+                  {unreadNotifsCount > 0 && (
+                    <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+                      {unreadNotifsCount}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  onClick={() => setCurrentScreen(8)}
+                  className="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all text-xs font-medium text-slate-800"
+                >
+                  <div className="w-7 h-7 rounded-lg overflow-hidden border border-slate-300 bg-slate-900 flex items-center justify-center shrink-0">
+                    <img src={userProfile.avatar} alt="Avatar" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                  </div>
+                  <span className="hidden sm:inline font-semibold">Mon Compte</span>
+                </button>
+              </div>
+
+            </div>
+
+            {/* Stepper Breadcrumb (9 Écrans) */}
+            <div className="bg-slate-50 border-t border-slate-100 overflow-x-auto py-2 px-4 scrollbar-none">
+              <div className="max-w-7xl mx-auto flex items-center justify-between min-w-[750px] text-[11px]">
+                {[
+                  { id: 1, label: '1. Accueil & Galerie' },
+                  { id: 2, label: '2. Formule' },
+                  { id: 3, label: '3. Adresse' },
+                  { id: 4, label: '4. Collecte' },
+                  { id: 5, label: '5. Paiement' },
+                  { id: 6, label: '6. Confirmation' },
+                  { id: 7, label: '7. Suivi' },
+                  { id: 8, label: '8. Mon Profil' },
+                  { id: 9, label: '9. Contact WhatsApp' }
+                ].map(step => (
+                  <button
+                    key={step.id}
+                    onClick={() => setCurrentScreen(step.id)}
+                    className={`flex items-center gap-1.5 px-3 py-1 rounded-full font-medium transition-all ${
+                      currentScreen === step.id
+                        ? 'bg-slate-900 text-white font-bold ring-2 ring-slate-900/20'
+                        : currentScreen > step.id
+                        ? 'bg-blue-50 text-blue-700 hover:bg-blue-100'
+                        : 'text-slate-500 hover:text-slate-800 hover:bg-slate-200/50'
+                    }`}
+                  >
+                    <span>{step.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </header>
+
+          {/* MAIN CONTENT AREA */}
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+            {/* ======================================================== */}
+            {/* ÉCRAN 1 : ACCUEIL & GALERIE DE RÉALISATIONS              */}
+            {/* ======================================================== */}
+            {currentScreen === 1 && (
+              <div className="space-y-12">
+                
+                {/* Hero Banner */}
+                <section className="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-8 sm:p-12 lg:p-16 shadow-xl border border-slate-800">
+                  <div className="relative z-10 max-w-3xl space-y-6">
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-white text-xs font-semibold backdrop-blur-md border border-white/15">
+                      <SparklesIcon className="w-4 h-4 text-sky-300" />
+                      <span>Service Premium de Pressing Spécialiste du Blanc</span>
+                    </div>
+
+                    <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.15]">
+                      M. Blanc préserve l'éclat pur de vos vêtements blancs.
+                    </h1>
+
+                    <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl font-light">
+                      M. Blanc aide les particuliers à entretenir leurs vêtements blancs grâce à un service de pressing spécialisé avec collecte et livraison à domicile pour leur garantir des vêtements toujours impeccables.
+                    </p>
+
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4">
+                      <button
+                        onClick={() => { setServiceType('subscription'); setCurrentScreen(2); }}
+                        className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition-all shadow-lg hover:scale-[1.02]"
+                      >
+                        <span>Découvrir nos Abonnements</span>
+                        <ArrowRightIcon className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        onClick={() => { setServiceType('discovery'); setCurrentScreen(2); }}
+                        className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 text-white hover:bg-white/20 font-semibold text-sm transition-all border border-white/20"
+                      >
+                        <span>Collecte Découverte (1 fois)</span>
+                      </button>
+                    </div>
+
+                    {/* Trust indicators */}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-8 border-t border-white/10 text-slate-300 text-xs">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sky-300">
+                          <TruckIcon className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="font-bold text-white text-sm">Collecte à Domicile</p>
+                          <p className="text-slate-400">Rendez-vous à l'heure près</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sky-300">
+                          <ShieldCheckIcon className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="font-bold text-white text-sm">Garantie Blancheur</p>
+                          <p className="text-slate-400">Soin anti-jaunissement</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 col-span-2 sm:col-span-1">
+                        <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sky-300">
+                          <StarIcon className="w-4 h-4 text-amber-300 fill-amber-300" />
+                        </div>
+                        <div>
+                          <p className="font-bold text-white text-sm">Satisfaction 4.9/5</p>
+                          <p className="text-slate-400">Plus de 1200 clients ravis</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Profile Card Banner */}
+                <section className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div
+                      onClick={() => setCurrentScreen(8)}
+                      className="w-14 h-14 rounded-2xl overflow-hidden border border-slate-200 shadow-sm cursor-pointer shrink-0"
+                    >
+                      <img src={userProfile.avatar} alt={userProfile.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-bold text-slate-900 text-sm sm:text-base">{userProfile.name}</h3>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">
+                          Profil Connecté
+                        </span>
+                      </div>
+                      <p className="text-slate-500 text-xs mt-0.5">
+                        Photo de profil configurée via <a href={userProfile.avatarLink} target="_blank" rel="noopener noreferrer" className="text-blue-600 font-semibold hover:underline">{userProfile.avatarLink}</a>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 self-stretch sm:self-auto">
+                    <button
+                      onClick={() => setCurrentScreen(8)}
+                      className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs transition-colors"
+                    >
+                      Mon Profil
+                    </button>
+                    <button
+                      onClick={() => setCurrentScreen(2)}
+                      className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors"
+                    >
+                      Programmer Collecte
+                    </button>
+                  </div>
+                </section>
+
+                {/* 3 Pilars of Service */}
+                <section className="space-y-6">
+                  <div className="text-center max-w-2xl mx-auto space-y-2">
+                    <p className="text-xs font-bold text-blue-600 tracking-wider uppercase">Le problème que nous résolvons</p>
+                    <h2 className="font-serif text-2xl sm:text-3xl font-bold text-slate-900">
+                      Terminé les chemises qui jaunissent et la corvée de blanchissage.
+                    </h2>
+                    <p className="text-slate-600 text-sm">
+                      Vos vêtements blancs demandent une attention chirurgicale, un dosage écologique précis et un séchage professionnel.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">01</div>
+                      <h3 className="font-bold text-slate-900 text-base">Collecte & Livraison sur Cintre</h3>
+                      <p className="text-slate-600 text-xs leading-relaxed">
+                        Nous venons récupérer votre linge blanc directement chez vous ou à votre bureau dans une housse dédiée M. Blanc.
+                      </p>
+                    </div>
+
+                    <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">02</div>
+                      <h3 className="font-bold text-slate-900 text-base">Formules Adaptées & Flexible</h3>
+                      <p className="text-slate-600 text-xs leading-relaxed">
+                        Choisissez une collecte découverte ponctuelle ou un abonnement mensuel avec fréquence modifiable en 1 clic.
+                      </p>
+                    </div>
+
+                    <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">03</div>
+                      <h3 className="font-bold text-slate-900 text-base">Traitement Soigné Haute Précision</h3>
+                      <p className="text-slate-600 text-xs leading-relaxed">
+                        Nos maîtres teinturiers restaurent l'éclat naturel du blanc avec des produits bio hypoallergéniques sans abîmer les fibres.
+                      </p>
+                    </div>
+                  </div>
+                </section>
+
+                {/* INTERACTIVE GALLERY */}
+                <section className="space-y-6 bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div className="space-y-1">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">
+                        <SparklesIcon className="w-3.5 h-3.5" />
+                        <span>Galerie & Réalisations M. Blanc</span>
+                      </div>
+                      <h2 className="font-serif text-2xl sm:text-3xl font-bold text-slate-900">
+                        L'Éclat du Blanc en Images
+                      </h2>
+                      <p className="text-slate-600 text-xs sm:text-sm">
+                        Découvrez les résultats réels de nos soins de blanchiment et repassage sur tous types de textiles blancs.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setShowAddGalleryModal(true)}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-xs"
+                      >
+                        <PlusIcon className="w-3.5 h-3.5" />
+                        <span>Ajouter une image</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Category Filter Tabs */}
+                  <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none text-xs">
+                    {[
+                      { id: 'all', label: 'Toutes les photos' },
+                      { id: 'Chemises & Hauts', label: 'Chemises & Hauts' },
+                      { id: 'Tenues Délicates', label: 'Tenues Délicates' },
+                      { id: 'Maison', label: 'Maison & Draps' },
+                      { id: 'Professionnel', label: 'Professionnel' }
+                    ].map(cat => (
+                      <button
+                        key={cat.id}
+                        onClick={() => setSelectedGalleryCategory(cat.id)}
+                        className={`px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all ${
+                          selectedGalleryCategory === cat.id
+                            ? 'bg-slate-900 text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Grid of Items */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {filteredGallery.map(item => (
+                      <div
+                        key={item.id}
+                        className="group bg-slate-50 border border-slate-200/80 rounded-2xl overflow-hidden hover:shadow-md transition-all flex flex-col justify-between"
+                      >
+                        <div>
+                          <div
+                            onClick={() => setLightboxItem(item)}
+                            className="relative aspect-4/3 overflow-hidden bg-slate-200 cursor-pointer"
+                          >
+                            <img
+                              src={item.imageUrl}
+                              alt={item.title}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = 'https://i.imgur.com/P3WMfsF.jpeg';
+                              }}
+                            />
+                            <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-900/85 backdrop-blur-xs text-white text-[10px] font-bold">
+                              {item.tag}
+                            </div>
+                            <div className="absolute inset-0 bg-slate-900/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                              <span className="px-3 py-1.5 rounded-xl bg-white/90 text-slate-900 font-bold text-xs flex items-center gap-1.5 shadow-sm">
+                                <ZoomInIcon className="w-3.5 h-3.5" /> Agrandir
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="p-4 space-y-1.5">
+                            <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">{item.category}</span>
+                            <h4 className="font-bold text-slate-900 text-sm line-clamp-1">{item.title}</h4>
+                            <p className="text-slate-600 text-xs line-clamp-2 leading-relaxed">{item.description}</p>
+                          </div>
+                        </div>
+
+                        <div className="px-4 py-3 bg-white border-t border-slate-100 flex items-center justify-between text-[11px]">
+                          <span className="text-slate-400">{item.date}</span>
+                          <a
+                            href={item.sourceLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-600 font-bold hover:underline flex items-center gap-1"
+                          >
+                            <span>Lien source</span>
+                            <ExternalLinkIcon className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* 4-Step Journey */}
+                <section className="bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                      <h3 className="font-bold text-slate-900 text-lg">Parcours simple en 4 minutes</h3>
+                      <p className="text-slate-600 text-xs">Un processus fluide conçu pour vous libérer du temps au quotidien.</p>
+                    </div>
+                    <button
+                      onClick={() => setCurrentScreen(2)}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors self-start md:self-auto"
+                    >
+                      Commencer maintenant
+                      <ArrowRightIcon className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                    <div className="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200">
+                      <span className="w-6 h-6 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
+                      <div>
+                        <p className="font-bold text-slate-900">Choix de la Formule</p>
+                        <p className="text-slate-500">Découverte ou Abonnement</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200">
+                      <span className="w-6 h-6 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
+                      <div>
+                        <p className="font-bold text-slate-900">Adresse & Créneau</p>
+                        <p className="text-slate-500">Selection date & heure</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200">
+                      <span className="w-6 h-6 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
+                      <div>
+                        <p className="font-bold text-slate-900">Mobile Money</p>
+                        <p className="text-slate-500">Orange, MTN, Wave, Moov</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200">
+                      <span className="w-6 h-6 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">4</span>
+                      <div>
+                        <p className="font-bold text-slate-900">Suivi & Livraison</p>
+                        <p className="text-slate-500">Statut en direct & WhatsApp</p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Direct WhatsApp Contact Banner */}
+                <section className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                      <MessageSquareIcon className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-emerald-950 text-base">Besoin d'une assistance directe ?</h4>
+                      <p className="text-emerald-800 text-xs">Notre service client M. Blanc répond instantanément par WhatsApp au <strong>677080183</strong>.</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setCurrentScreen(9)}
+                    className="px-4 py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs hover:bg-emerald-800 transition-colors whitespace-nowrap shadow-xs"
+                  >
+                    Contacter M. Blanc
+                  </button>
+                </section>
+
+              </div>
+            )}
+
+            {/* ======================================================== */}
+            {/* ÉCRAN 2 : CHOIX DE LA FORMULE                            */}
+            {/* ======================================================== */}
+            {currentScreen === 2 && (
+              <div className="space-y-8 max-w-4xl mx-auto py-4">
+                <div className="text-center space-y-2">
+                  <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">Écran 2 — Formule & Offre</span>
+                  <h2 className="font-serif text-3xl sm:text-4xl font-bold text-slate-900">Choisissez votre formule M. Blanc</h2>
+                  <p className="text-slate-600 text-sm max-w-xl mx-auto">
+                    Optez pour un abonnement récurrent pour avoir toujours du blanc impeccable ou testez notre collecte découverte ponctuelle.
+                  </p>
+                </div>
+
+                {/* Service Type Switcher */}
+                <div className="flex justify-center">
+                  <div className="inline-flex p-1 rounded-2xl bg-slate-200/80">
+                    <button
+                      onClick={() => setServiceType('subscription')}
+                      className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                        serviceType === 'subscription'
+                          ? 'bg-white text-slate-900 shadow-sm'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Abonnement Mensuel (Recommandé)
+                    </button>
+                    <button
+                      onClick={() => setServiceType('discovery')}
+                      className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                        serviceType === 'discovery'
+                          ? 'bg-white text-slate-900 shadow-sm'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Collecte Découverte (1 fois)
+                    </button>
+                  </div>
+                </div>
+
+                {serviceType === 'subscription' ? (
+                  <div className="space-y-6">
+                    {/* Subscription Frequency */}
+                    <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200 text-xs">
+                      <div>
+                        <p className="font-bold text-slate-900">Fréquence de ramassage souhaitée</p>
+                        <p className="text-slate-500">Modifiable à tout moment depuis votre compte</p>
+                      </div>
+                      <select
+                        value={subscriptionFrequency}
+                        onChange={(e) => setSubscriptionFrequency(e.target.value)}
+                        className="p-2 border border-slate-300 rounded-xl font-semibold text-slate-800 bg-white"
+                      >
+                        <option value="weekly">1 fois par semaine (Hebdomadaire)</option>
+                        <option value="biweekly">Toutes les 2 semaines</option>
+                        <option value="monthly">1 fois par mois</option>
+                      </select>
+                    </div>
+
+                    {/* Subscription Plans Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      {SUBSCRIPTION_PLANS.map(plan => {
+                        const isSelected = selectedPlan.id === plan.id;
+                        return (
+                          <div
+                            key={plan.id}
+                            onClick={() => setSelectedPlan(plan)}
+                            className={`relative rounded-3xl p-6 transition-all cursor-pointer flex flex-col justify-between ${
+                              isSelected
+                                ? 'bg-slate-900 text-white shadow-xl ring-4 ring-slate-900/10 -translate-y-1'
+                                : 'bg-white text-slate-900 border border-slate-200 hover:border-slate-300 hover:shadow-md'
+                            }`}
+                          >
+                            {plan.popular && (
+                              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider">
+                                Le Plus Populaire
+                              </div>
+                            )}
+
+                            <div className="space-y-4">
+                              <div>
+                                <h3 className="font-bold text-lg">{plan.name}</h3>
+                                <p className={`text-xs mt-1 ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>
+                                  {plan.description}
+                                </p>
+                              </div>
+
+                              <div className="pt-2 border-t border-slate-100/20">
+                                <span className="font-serif text-3xl font-bold">{plan.price.toLocaleString('fr-FR')}</span>
+                                <span className={`text-xs ml-1 ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>FCFA / mois</span>
+                                <p className={`text-xs font-semibold mt-1 ${isSelected ? 'text-sky-300' : 'text-blue-600'}`}>
+                                  Jusqu'à {plan.piecesIncluded} pièces blanches incluses
+                                </p>
+                              </div>
+
+                              <ul className="space-y-2 text-xs pt-2">
+                                {plan.features.map((feat, idx) => (
+                                  <li key={idx} className="flex items-center gap-2">
+                                    <CheckIcon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-emerald-400' : 'text-emerald-600'}`} />
+                                    <span>{feat}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            <button
+                              className={`w-full py-2.5 rounded-xl font-bold text-xs mt-6 transition-all ${
+                                isSelected
+                                  ? 'bg-white text-slate-900'
+                                  : 'bg-slate-100 text-slate-900 hover:bg-slate-200'
+                              }`}
+                            >
+                              {isSelected ? '✓ Formule Sélectionnée' : 'Choisir cette formule'}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  /* Discovery Mode */
+                  <div className="bg-white border border-slate-200 rounded-3xl p-8 max-w-xl mx-auto space-y-6 text-center">
+                    <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+                      <ShirtIcon className="w-7 h-7" />
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="font-bold text-xl text-slate-900">Collecte Découverte à la Pièce</h3>
+                      <p className="text-slate-600 text-xs leading-relaxed">
+                        Faites tester notre expertise sur quelques vêtements sans aucun abonnement. Frais de collecte & livraison : <strong>1 500 FCFA</strong> + coût unitaire par vêtement.
+                      </p>
+                    </div>
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs space-y-1">
+                      <p className="font-bold text-slate-900">Tarifs indicatifs :</p>
+                      <p className="text-slate-600">Chemise / Polo blanc : 600 FCFA | Pantalon : 800 FCFA | Robe : 1200 FCFA</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Navigation Buttons */}
+                <div className="flex items-center justify-between pt-6 border-t border-slate-200">
+                  <button
+                    onClick={() => setCurrentScreen(1)}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs"
+                  >
+                    <ArrowLeftIcon className="w-4 h-4" />
+                    <span>Retour Accueil</span>
+                  </button>
+
+                  <button
+                    onClick={() => setCurrentScreen(3)}
+                    className="flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md"
+                  >
+                    <span>Continuer vers l'Adresse</span>
+                    <ArrowRightIcon className="w-4 h-4" />
+                  </button>
+                </div>
+
+              </div>
+            )}
+
+            {/* ======================================================== */}
+            {/* ÉCRAN 3 : ADRESSE & CONTACT                              */}
+            {/* ======================================================== */}
+            {currentScreen === 3 && (
+              <div className="space-y-8 max-w-2xl mx-auto py-4">
+                <div className="text-center space-y-2">
+                  <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">Écran 3 — Adresse & Contact</span>
+                  <h2 className="font-serif text-3xl font-bold text-slate-900">Où devons-nous collecter vos vêtements ?</h2>
+                  <p className="text-slate-600 text-xs">Notre chauffeur viendra récupérer votre housse à cette adresse.</p>
+                </div>
+
+                {/* Saved Addresses */}
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <label className="text-xs font-bold text-slate-900">Adresses enregistrées</label>
+                    <button
+                      onClick={() => setShowAddAddressModal(true)}
+                      className="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1"
+                    >
+                      <PlusIcon className="w-3 h-3" /> Ajouter une adresse
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {addresses.map(addr => {
+                      const isSel = selectedAddress.id === addr.id;
+                      return (
+                        <div
+                          key={addr.id}
+                          onClick={() => setSelectedAddress(addr)}
+                          className={`p-4 rounded-2xl border transition-all cursor-pointer ${
+                            isSel
+                              ? 'bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-slate-900/10'
+                              : 'bg-white text-slate-900 border-slate-200 hover:border-slate-300'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="font-bold text-sm">{addr.label}</span>
+                            <MapPinIcon className={`w-4 h-4 ${isSel ? 'text-sky-300' : 'text-slate-400'}`} />
+                          </div>
+                          <p className={`text-xs ${isSel ? 'text-slate-300' : 'text-slate-600'}`}>{addr.street}</p>
+                          <p className={`text-xs font-semibold mt-1 ${isSel ? 'text-slate-200' : 'text-slate-800'}`}>{addr.district}, {addr.city}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Phone Contact Form */}
+                <div className="bg-white p-6 rounded-3xl border border-slate-200 space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-900 mb-1">Numéro de téléphone de contact (SMS / WhatsApp)</label>
+                    <input
+                      type="tel"
+                      value={contactPhone}
+                      onChange={(e) => setContactPhone(e.target.value)}
+                      className="w-full p-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-slate-900 outline-none"
+                      placeholder="677080183"
+                      required
+                    />
+                    <p className="text-[11px] text-slate-500 mt-1">Le chauffeur vous appellera 15 minutes avant son arrivée.</p>
+                  </div>
+                </div>
+
+                {/* Nav */}
+                <div className="flex items-center justify-between pt-6 border-t border-slate-200">
+                  <button
+                    onClick={() => setCurrentScreen(2)}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs"
+                  >
+                    <ArrowLeftIcon className="w-4 h-4" />
+                    <span>Retour</span>
+                  </button>
+
+                  <button
+                    onClick={() => setCurrentScreen(4)}
+                    className="flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md"
+                  >
+                    <span>Continuer vers le Créneau</span>
+                    <ArrowRightIcon className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ======================================================== */}
+            {/* ÉCRAN 4 : CRÉNEAU, VÊTEMENTS & SOINS                     */}
+            {/* ======================================================== */}
+            {currentScreen === 4 && (
+              <div className="space-y-8 max-w-2xl mx-auto py-4">
+                <div className="text-center space-y-2">
+                  <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">Écran 4 — Créneau & Préférences</span>
+                  <h2 className="font-serif text-3xl font-bold text-slate-900">Quand et comment traiter vos vêtements ?</h2>
+                  <p className="text-slate-600 text-xs">Planifiez le passage du livreur et indiquez vos préférences de soin.</p>
+                </div>
+
+                {/* Date & Time Slot */}
+                <div className="bg-white p-6 rounded-3xl border border-slate-200 space-y-4">
+                  <h3 className="font-bold text-sm text-slate-900">1. Date & Heure de collecte</h3>
+                  
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Date de passage</label>
+                      <input
+                        type="date"
+                        value={pickupDate}
+                        onChange={(e) => setPickupDate(e.target.value)}
+                        className="w-full p-3 rounded-xl border border-slate-300 text-sm font-semibold"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Créneau horaire</label>
+                      <select
+                        value={pickupSlot}
+                        onChange={(e) => setPickupSlot(e.target.value)}
+                        className="w-full p-3 rounded-xl border border-slate-300 text-sm font-semibold bg-white"
+                      >
+                        <option value="08h00 - 10h00">Matinée (08h00 - 10h00)</option>
+                        <option value="10h00 - 12h00">Midi (10h00 - 12h00)</option>
+                        <option value="14h00 - 16h00">Après-midi (14h00 - 16h00)</option>
+                        <option value="17h00 - 19h00">Soirée (17h00 - 19h00)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Clothing Items Selector */}
+                <div className="bg-white p-6 rounded-3xl border border-slate-200 space-y-4">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <h3 className="font-bold text-sm text-slate-900">2. Estimation des pièces blanches</h3>
+                      <p className="text-slate-500 text-[11px]">Total actuel : {totalItemCount} vêtements</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 divide-y divide-slate-100">
+                    {items.map((item, idx) => (
+                      <div key={idx} className="flex items-center justify-between pt-2 pb-1">
+                        <div>
+                          <p className="font-bold text-xs text-slate-900">{item.name}</p>
+                          <p className="text-[11px] text-slate-500">{item.unitPrice} FCFA / pièce</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleAddItemCount(idx, -1)}
+                            className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold hover:bg-slate-200"
+                          >
+                            <MinusIcon className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="w-8 text-center font-bold text-sm">{item.count}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleAddItemCount(idx, 1)}
+                            className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold hover:bg-slate-800"
+                          >
+                            <PlusIcon className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Care Preferences */}
+                <div className="bg-white p-6 rounded-3xl border border-slate-200 space-y-4">
+                  <h3 className="font-bold text-sm text-slate-900">3. Options de traitement haute précision</h3>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                      <input
+                        type="checkbox"
+                        checked={carePreferences.antiYellowing}
+                        onChange={(e) => setCarePreferences(p => ({ ...p, antiYellowing: e.target.checked }))}
+                        className="rounded text-slate-900"
+                      />
+                      <div>
+                        <p className="font-bold text-slate-900">Soin Anti-Jaunissement</p>
+                        <p className="text-slate-500 text-[11px]">Restaure le blanc neige d'origine</p>
+                      </div>
+                    </label>
+
+                    <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                      <input
+                        type="checkbox"
+                        checked={carePreferences.softStarching}
+                        onChange={(e) => setCarePreferences(p => ({ ...p, softStarching: e.target.checked }))}
+                        className="rounded text-slate-900"
+                      />
+                      <div>
+                        <p className="font-bold text-slate-900">Amidon Doux Col & Poignets</p>
+                        <p className="text-slate-500 text-[11px]">Tenue impeccable sans rigidité</p>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                {/* Nav */}
+                <div className="flex items-center justify-between pt-6 border-t border-slate-200">
+                  <button
+                    onClick={() => setCurrentScreen(3)}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs"
+                  >
+                    <ArrowLeftIcon className="w-4 h-4" />
+                    <span>Retour</span>
+                  </button>
+
+                  <button
+                    onClick={() => setCurrentScreen(5)}
+                    className="flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md"
+                  >
+                    <span>Continuer vers le Paiement</span>
+                    <ArrowRightIcon className="w-4 h-4" />
+                  </button>
+                </div>
+
+              </div>
+            )}
+
+            {/* ======================================================== */}
+            {/* ÉCRAN 5 : PAIEMENT MOBILE MONEY                          */}
+            {/* ======================================================== */}
+            {currentScreen === 5 && (
+              <div className="space-y-8 max-w-xl mx-auto py-4">
+                <div className="text-center space-y-2">
+                  <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">Écran 5 — Paiement Mobile Money</span>
+                  <h2 className="font-serif text-3xl font-bold text-slate-900">Validez votre règlement sécurisé</h2>
+                  <p className="text-slate-600 text-xs">Paiement instantané par Mobile Money avec confirmation WhatsApp.</p>
+                </div>
+
+                {/* Amount Card */}
+                <div className="bg-slate-900 text-white p-6 rounded-3xl space-y-2 shadow-lg">
+                  <div className="flex justify-between items-center text-xs text-slate-400">
+                    <span>Formule choisie</span>
+                    <span>{serviceType === 'subscription' ? selectedPlan.name : 'Collecte Découverte'}</span>
+                  </div>
+                  <div className="flex justify-between items-baseline pt-2 border-t border-slate-800">
+                    <span className="text-xs text-slate-400">Total à payer</span>
+                    <span className="font-serif text-3xl font-bold text-white">{totalToPay.toLocaleString('fr-FR')} FCFA</span>
+                  </div>
+                </div>
+
+                {/* Operators Grid */}
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    { id: 'orange', name: 'Orange Money', color: 'border-amber-500', bg: 'bg-amber-50' },
+                    { id: 'mtn', name: 'MTN Mobile Money', color: 'border-yellow-500', bg: 'bg-yellow-50' },
+                    { id: 'wave', name: 'Wave', color: 'border-sky-500', bg: 'bg-sky-50' },
+                    { id: 'moov', name: 'Moov Money', color: 'border-blue-500', bg: 'bg-blue-50' }
+                  ].map(op => {
+                    const isSel = paymentMethod === op.id;
+                    return (
+                      <button
+                        key={op.id}
+                        type="button"
+                        onClick={() => setPaymentMethod(op.id)}
+                        className={`p-4 rounded-2xl border text-xs font-bold text-left transition-all ${
+                          isSel
+                            ? 'border-slate-900 bg-slate-100 ring-2 ring-slate-900 text-slate-900'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span>{op.name}</span>
+                          {isSel && <CheckCircleIcon className="w-4 h-4 text-slate-900" />}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Payment Form */}
+                <form onSubmit={handleCreateOrder} className="bg-white p-6 rounded-3xl border border-slate-200 space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-900 mb-1">Numéro de débit Mobile Money</label>
+                    <input
+                      type="tel"
+                      value={paymentPhone}
+                      onChange={(e) => setPaymentPhone(e.target.value)}
+                      className="w-full p-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-slate-900 outline-none"
+                      placeholder="677080183"
+                      required
+                    />
+                    <p className="text-[11px] text-slate-500 mt-1">Vous recevrez une notification d'autorisation sur votre téléphone.</p>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isPaying}
+                    className="w-full py-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-all shadow-md flex items-center justify-center gap-2"
+                  >
+                    {isPaying ? (
+                      <>
+                        <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                        <span>Validation du paiement en cours...</span>
+                      </>
+                    ) : (
+                      <span>Payer {totalToPay.toLocaleString('fr-FR')} FCFA via {paymentMethod.toUpperCase()}</span>
+                    )}
+                  </button>
+                </form>
+
+                {/* Nav */}
+                <div className="flex items-center justify-between pt-6 border-t border-slate-200">
+                  <button
+                    onClick={() => setCurrentScreen(4)}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs"
+                  >
+                    <ArrowLeftIcon className="w-4 h-4" />
+                    <span>Retour</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ======================================================== */}
+            {/* ÉCRAN 6 : CONFIRMATION DE COMMANDE                       */}
+            {/* ======================================================== */}
+            {currentScreen === 6 && activeOrder && (
+              <div className="space-y-6 max-w-xl mx-auto py-6 text-center">
+                <div className="bg-emerald-50 border border-emerald-200 p-8 rounded-3xl space-y-4 shadow-sm">
+                  <div className="w-16 h-16 rounded-full bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-md">
+                    <CheckCircleIcon className="w-8 h-8" />
+                  </div>
+                  <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider">Écran 6 — Confirmation</span>
+                  <h2 className="font-serif text-3xl font-bold text-emerald-950">Collecte M. Blanc Programmée !</h2>
+                  <p className="text-xs text-emerald-800 max-w-md mx-auto">
+                    Votre demande a été enregistrée avec succès. Notre chauffeur Moussa Diop passera à l'heure convenue.
+                  </p>
+                  <div className="inline-block px-4 py-1.5 rounded-full bg-white text-slate-900 font-mono font-bold text-xs border border-emerald-200">
+                    Référence : {activeOrder.orderNumber}
+                  </div>
+                </div>
+
+                <div className="bg-white p-6 rounded-3xl border border-slate-200 text-left text-xs space-y-2.5">
+                  <div className="flex justify-between border-b pb-2">
+                    <span className="text-slate-500">Date de collecte :</span>
+                    <span className="font-bold text-slate-900">{activeOrder.pickupDate}</span>
+                  </div>
+                  <div className="flex justify-between border-b pb-2">
+                    <span className="text-slate-500">Créneau horaire :</span>
+                    <span className="font-bold text-slate-900">{activeOrder.pickupSlot}</span>
+                  </div>
+                  <div className="flex justify-between border-b pb-2">
+                    <span className="text-slate-500">Lieu de collecte :</span>
+                    <span className="font-bold text-slate-900">{activeOrder.address.street}, {activeOrder.address.district}</span>
+                  </div>
+                  <div className="flex justify-between pt-1">
+                    <span className="text-slate-500">Montant réglé :</span>
+                    <span className="font-bold text-slate-900 font-mono">{activeOrder.totalAmount.toLocaleString('fr-FR')} FCFA</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <a
+                    href={`https://wa.me/237677080183?text=Bonjour%20M.%20Blanc,%20je%20confirme%20ma%20commande%20${activeOrder.orderNumber}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm"
+                  >
+                    <MessageSquareIcon className="w-4 h-4" />
+                    <span>WhatsApp 677080183</span>
+                  </a>
+                  <button
+                    onClick={() => setCurrentScreen(7)}
+                    className="flex-1 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2"
+                  >
+                    <span>Suivre la collecte en direct</span>
+                    <ArrowRightIcon className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ======================================================== */}
+            {/* ÉCRAN 7 : SUIVI EN DIRECT (LIVE TRACKING)                */}
+            {/* ======================================================== */}
+            {currentScreen === 7 && activeOrder && (
+              <div className="space-y-8 max-w-2xl mx-auto py-4">
+                <div className="text-center space-y-2">
+                  <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">Écran 7 — Suivi en Temps Réel</span>
+                  <h2 className="font-serif text-3xl font-bold text-slate-900">Suivi de votre collecte #{activeOrder.orderNumber}</h2>
+                  <p className="text-slate-600 text-xs">Visualisez l'état d'avancement de vos vêtements à chaque étape du pressing.</p>
+                </div>
+
+                {/* Main Stepper Card */}
+                <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 space-y-6 shadow-xs">
+                  <div className="bg-slate-900 text-white p-4 rounded-2xl flex justify-between items-center text-xs">
+                    <div>
+                      <p className="text-slate-400">Statut Actuel</p>
+                      <p className="font-bold text-base text-emerald-400">En traitement spécial blanc</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-slate-400">Livraison estimée</p>
+                      <p className="font-bold text-white">Sous 48h</p>
+                    </div>
+                  </div>
+
+                  {/* Tracking Timeline */}
+                  <div className="space-y-6 text-xs pl-2">
+                    {activeOrder.trackingHistory.map((step, idx) => (
+                      <div key={idx} className="flex items-start gap-4 relative">
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-bold ${
+                          step.completed
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-slate-200 text-slate-600'
+                        }`}>
+                          {step.completed ? '✓' : idx + 1}
+                        </div>
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <p className={`font-bold text-sm ${step.completed ? 'text-slate-900' : 'text-slate-500'}`}>
+                              {step.label}
+                            </p>
+                            <span className="text-[10px] text-slate-400">({step.timestamp})</span>
+                          </div>
+                          <p className="text-slate-600 leading-relaxed">{step.description}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Driver Card */}
+                <div className="bg-white p-6 rounded-3xl border border-slate-200 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <img src={SAMPLE_DRIVER.avatar} alt="Livreur" className="w-14 h-14 rounded-2xl object-cover border border-slate-200" />
+                    <div>
+                      <h4 className="font-bold text-slate-900 text-sm">{SAMPLE_DRIVER.name}</h4>
+                      <p className="text-slate-500 text-xs">{SAMPLE_DRIVER.vehicle}</p>
+                      <div className="flex items-center gap-1 mt-1 text-xs text-amber-500 font-bold">
+                        <StarIcon className="w-3.5 h-3.5 fill-amber-500" />
+                        <span>{SAMPLE_DRIVER.rating} / 5</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <a
+                    href={`https://wa.me/237677080183?text=Bonjour%20Moussa,%20concernant%20ma%20collecte%20${activeOrder.orderNumber}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 flex items-center gap-1.5"
+                  >
+                    <MessageSquareIcon className="w-3.5 h-3.5" />
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {/* ======================================================== */}
+            {/* ÉCRAN 8 : MON COMPTE & GESTION PROFIL                    */}
+            {/* ======================================================== */}
+            {currentScreen === 8 && (
+              <div className="space-y-8 max-w-3xl mx-auto py-4">
+                <div className="text-center space-y-2">
+                  <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">Écran 8 — Mon Compte & Profil</span>
+                  <h2 className="font-serif text-3xl font-bold text-slate-900">Espace Client & Abonnement</h2>
+                  <p className="text-slate-600 text-xs">Gérez votre photo de profil, votre formule et vos adresses.</p>
+                </div>
+
+                {/* Profile Banner */}
+                <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6">
+                  <div className="flex items-center gap-5">
+                    <div
+                      onClick={() => setLightboxItem({ title: 'Photo de Profil M. Blanc', imageUrl: userProfile.avatar, sourceLink: userProfile.avatarLink })}
+                      className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-slate-200 shadow-md cursor-pointer shrink-0 group relative"
+                    >
+                      <img src={userProfile.avatar} alt="Avatar" referrerPolicy="no-referrer" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                      <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                        <ZoomInIcon className="w-5 h-5" />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-bold text-lg text-slate-900">{userProfile.name}</h3>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">
+                          Membre M. Blanc
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500">{userProfile.email} • {userProfile.phone}</p>
+                      <div className="flex items-center gap-2 pt-1">
+                        <a
+                          href={userProfile.avatarLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 font-semibold hover:underline text-xs flex items-center gap-1"
+                        >
+                          <span>{userProfile.avatarLink}</span>
+                          <ExternalLinkIcon className="w-3 h-3" />
+                        </a>
+                        <button
+                          onClick={handleCopyProfileLink}
+                          className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold hover:bg-slate-200"
+                        >
+                          {copiedText ? 'Copié !' : 'Copier'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => setLightboxItem({ title: 'Photo de Profil M. Blanc', imageUrl: userProfile.avatar, sourceLink: userProfile.avatarLink })}
+                    className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs"
+                  >
+                    Agrandir photo
+                  </button>
+                </div>
+
+                {/* Active Subscription Management */}
+                <div className="bg-white p-6 rounded-3xl border border-slate-200 space-y-4">
+                  <div className="flex justify-between items-center border-b border-slate-100 pb-4">
+                    <div>
+                      <h3 className="font-bold text-base text-slate-900">{userProfile.activeSubscription.planName}</h3>
+                      <p className="text-xs text-slate-500">Renouvellement automatique le {userProfile.activeSubscription.renewalDate}</p>
+                    </div>
+                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                      Actif
+                    </span>
+                  </div>
+
+                  <div className="space-y-2 text-xs">
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Quota mensuel utilisé</span>
+                      <span className="font-bold text-slate-900">{userProfile.activeSubscription.quotaUsed} / {userProfile.activeSubscription.quotaTotal} pièces</span>
+                    </div>
+                    <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-slate-900 rounded-full w-[28%]"></div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Order History */}
+                <div className="bg-white p-6 rounded-3xl border border-slate-200 space-y-3">
+                  <h3 className="font-bold text-sm text-slate-900">Historique des commandes</h3>
+                  {orders.map(o => (
+                    <div key={o.id} className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-between text-xs">
+                      <div>
+                        <p className="font-bold text-slate-900">{o.orderNumber} — {o.serviceType === 'subscription' ? o.planName : 'Découverte'}</p>
+                        <p className="text-slate-500">Collecte du {o.pickupDate} ({o.pickupSlot})</p>
+                      </div>
+                      <button
+                        onClick={() => { setActiveOrderId(o.id); setCurrentScreen(7); }}
+                        className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold hover:bg-slate-100"
+                      >
+                        Voir suivi →
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ======================================================== */}
+            {/* ÉCRAN 9 : CONTACT DIRECT WHATSAPP & NOTIFICATIONS        */}
+            {/* ======================================================== */}
+            {currentScreen === 9 && (
+              <div className="space-y-8 max-w-3xl mx-auto py-4">
+                <div className="text-center space-y-2">
+                  <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">Écran 9 — Notifications & Contact</span>
+                  <h2 className="font-serif text-3xl font-bold text-slate-900">Assistance WhatsApp & Alertes</h2>
+                  <p className="text-slate-600 text-xs">Échangez en direct avec nos maîtres teinturiers et consultez vos rappels.</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  
+                  {/* Notifications */}
+                  <div className="bg-white p-6 rounded-3xl border border-slate-200 space-y-3">
+                    <h3 className="font-bold text-sm text-slate-900">Notifications SMS / WhatsApp</h3>
+                    <div className="space-y-2 text-xs">
+                      {notifications.map(n => (
+                        <div key={n.id} className="p-3 bg-slate-50 rounded-2xl border border-slate-100 space-y-1">
+                          <div className="flex justify-between items-center">
+                            <p className="font-bold text-slate-900">{n.title}</p>
+                            <span className="text-[10px] text-slate-400">{n.timestamp}</span>
+                          </div>
+                          <p className="text-slate-600 leading-relaxed">{n.message}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Live WhatsApp Simulator */}
+                  <div className="bg-white p-6 rounded-3xl border border-slate-200 space-y-4 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+                            MB
+                          </div>
+                          <div>
+                            <p className="font-bold text-xs text-slate-900">Support WhatsApp M. Blanc</p>
+                            <p className="text-[10px] text-emerald-600 font-semibold">En ligne • 677080183</p>
+                          </div>
+                        </div>
+                        <a
+                          href="https://wa.me/237677080183"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[10px] hover:bg-emerald-100"
+                        >
+                          Ouvrir App ↗
+                        </a>
+                      </div>
+
+                      {/* Chat Messages */}
+                      <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100 h-52 overflow-y-auto space-y-2 mt-3 text-xs">
+                        {chatLog.map((c, i) => (
+                          <div
+                            key={i}
+                            className={`p-2.5 rounded-2xl max-w-[85%] leading-relaxed ${
+                              c.sender === 'user'
+                                ? 'bg-slate-900 text-white ml-auto rounded-br-none'
+                                : 'bg-emerald-700 text-white rounded-bl-none'
+                            }`}
+                          >
+                            {c.text}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <form onSubmit={handleSendChat} className="flex gap-2 pt-2">
+                      <input
+                        type="text"
+                        value={chatInput}
+                        onChange={(e) => setChatInput(e.target.value)}
+                        placeholder="Écrivez votre message..."
+                        className="flex-1 p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-slate-900"
+                      />
+                      <button
+                        type="submit"
+                        className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-1"
+                      >
+                        <SendIcon className="w-3.5 h-3.5" />
+                      </button>
+                    </form>
+                  </div>
+
+                </div>
+              </div>
+            )}
+
+          </main>
+
+          {/* ======================================================== */}
+          {/* MODALS & OVERLAYS                                        */}
+          {/* ======================================================== */}
+
+          {/* 1. Lightbox Modal */}
+          {lightboxItem && (
+            <div
+              className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+              onClick={() => setLightboxItem(null)}
+            >
+              <div
+                className="relative max-w-xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl p-2"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  onClick={() => setLightboxItem(null)}
+                  className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black"
+                >
+                  <XIcon className="w-4 h-4" />
+                </button>
+                <div className="aspect-square bg-slate-900 rounded-2xl overflow-hidden flex items-center justify-center">
+                  <img
+                    src={lightboxItem.imageUrl}
+                    alt={lightboxItem.title || 'Image Preview'}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs">
+                  <div>
+                    <h4 className="font-bold text-slate-900 text-sm">{lightboxItem.title}</h4>
+                    <p className="text-slate-500 mt-0.5">{lightboxItem.description || 'Image officielle M. Blanc'}</p>
+                  </div>
+                  {lightboxItem.sourceLink && (
+                    <a
+                      href={lightboxItem.sourceLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 font-bold hover:underline flex items-center gap-1 shrink-0"
+                    >
+                      <span>Ouvrir sur Imgur</span>
+                      <ExternalLinkIcon className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 2. Add Gallery Item Modal */}
+          {showAddGalleryModal && (
+            <div
+              className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+              onClick={() => setShowAddGalleryModal(false)}
+            >
+              <div
+                className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-4 shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex justify-between items-center">
+                  <h3 className="font-bold text-lg text-slate-900">Ajouter une photo à la Galerie</h3>
+                  <button onClick={() => setShowAddGalleryModal(false)} className="text-slate-400 hover:text-slate-600">
+                    <XIcon className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <form onSubmit={handleAddGalleryItem} className="space-y-3 text-xs">
+                  <div>
+                    <label className="block font-bold text-slate-900 mb-1">Titre de la réalisation</label>
+                    <input
+                      type="text"
+                      value={newGalTitle}
+                      onChange={(e) => setNewGalTitle(e.target.value)}
+                      placeholder="Chemise blanche cérémonie..."
+                      className="w-full p-2.5 rounded-xl border border-slate-300"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-900 mb-1">Catégorie</label>
+                    <select
+                      value={newGalCategory}
+                      onChange={(e) => setNewGalCategory(e.target.value)}
+                      className="w-full p-2.5 rounded-xl border border-slate-300 bg-white"
+                    >
+                      <option value="Chemises & Hauts">Chemises & Hauts</option>
+                      <option value="Tenues Délicates">Tenues Délicates</option>
+                      <option value="Maison">Maison & Draps</option>
+                      <option value="Professionnel">Professionnel</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-900 mb-1">Lien de l'image (Imgur, Unsplash...)</label>
+                    <input
+                      type="url"
+                      value={newGalUrl}
+                      onChange={(e) => setNewGalUrl(e.target.value)}
+                      placeholder="https://imgur.com/a/P3WMfsF"
+                      className="w-full p-2.5 rounded-xl border border-slate-300"
+                      required
+                    />
+                    <p className="text-[10px] text-slate-500 mt-1">Les liens Imgur sont automatiquement normalisés pour un affichage direct.</p>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-900 mb-1">Description du soin apporté</label>
+                    <textarea
+                      value={newGalDesc}
+                      onChange={(e) => setNewGalDesc(e.target.value)}
+                      rows={2}
+                      placeholder="Traitement anti-jaunissement, repassage sur cintre..."
+                      className="w-full p-2.5 rounded-xl border border-slate-300"
+                    ></textarea>
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowAddGalleryModal(false)}
+                      className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold"
+                    >
+                      Annuler
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold shadow-sm"
+                    >
+                      Ajouter à la Galerie
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* 3. Add Address Modal */}
+          {showAddAddressModal && (
+            <div
+              className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+              onClick={() => setShowAddAddressModal(false)}
+            >
+              <div
+                className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-4 shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex justify-between items-center">
+                  <h3 className="font-bold text-lg text-slate-900">Nouvelle adresse de collecte</h3>
+                  <button onClick={() => setShowAddAddressModal(false)} className="text-slate-400 hover:text-slate-600">
+                    <XIcon className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <form onSubmit={handleAddAddress} className="space-y-3 text-xs">
+                  <div>
+                    <label className="block font-bold text-slate-900 mb-1">Nom du lieu (Maison, Bureau, Studio...)</label>
+                    <input
+                      type="text"
+                      value={newAddrLabel}
+                      onChange={(e) => setNewAddrLabel(e.target.value)}
+                      placeholder="Ex: Villa Bonapriso"
+                      className="w-full p-2.5 rounded-xl border border-slate-300"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-900 mb-1">Quartier</label>
+                    <input
+                      type="text"
+                      value={newAddrDistrict}
+                      onChange={(e) => setNewAddrDistrict(e.target.value)}
+                      placeholder="Akwa, Bonanjo, Bonapriso..."
+                      className="w-full p-2.5 rounded-xl border border-slate-300"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-900 mb-1">Rue & Indications précises</label>
+                    <input
+                      type="text"
+                      value={newAddrStreet}
+                      onChange={(e) => setNewAddrStreet(e.target.value)}
+                      placeholder="Rue des Palmiers, après le supermarché..."
+                      className="w-full p-2.5 rounded-xl border border-slate-300"
+                      required
+                    />
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowAddAddressModal(false)}
+                      className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold"
+                    >
+                      Annuler
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold shadow-sm"
+                    >
+                      Enregistrer l'adresse
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* FOOTER */}
+          <footer className="bg-white border-t border-slate-200 py-8 mt-12 text-slate-500 text-xs">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-md bg-slate-900 text-white font-serif font-bold text-xs flex items-center justify-center">
+                  M
+                </div>
+                <span className="font-serif font-bold text-slate-900 text-sm">M. Blanc</span>
+                <span className="text-slate-400">— Pressing spécialiste de l'entretien des vêtements blancs</span>
+              </div>
+
+              <p>© 2026 M. Blanc. Collecte & livraison de pressing à domicile. Assistance WhatsApp : 677080183</p>
+            </div>
+          </footer>
+
+        </div>
+      );
+    }
+
+    // Mount App
+    const rootElement = document.getElementById('root');
+    const root = ReactDOM.createRoot(rootElement);
+    root.render(<App />);
+  </script>
+</body>
+</html>
